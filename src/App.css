@@ -1,9 +1,13 @@
+#root:has(> .chat) {
+  block-size: 100dvh;
+}
+
 .chat {
   display: grid;
   grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
   grid-template-rows: minmax(0, 1fr);
-  flex: none;
-  block-size: 100dvh;
+  flex: 1;
+  min-block-size: 0;
   text-align: left;
 }
 
