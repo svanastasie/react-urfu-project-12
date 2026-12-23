@@ -91,6 +91,37 @@
   justify-self: end;
 }
 
+.channel-dialog {
+  width: min(24rem, calc(100% - 2rem));
+  box-sizing: border-box;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.channel-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.channel-dialog form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.channel-dialog input {
+  min-width: 0;
+  padding: 0.5rem;
+  font: inherit;
+}
+
+.channel-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 @media (max-width: 600px) {
   .chat {
     grid-template-columns: minmax(0, 1fr);

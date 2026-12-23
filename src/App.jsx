@@ -1,3 +1,4 @@
+import CreateChannelDialog from './CreateChannelDialog.jsx'
 import MessageComposer from './MessageComposer.jsx'
 import { useChatData } from './chatQueries.js'
 import { useChatUiStore } from './chatUiStore.js'
@@ -7,6 +8,8 @@ export default function App({ socket }) {
   const { data, isError, refetch } = useChatData(socket)
   const activeChannelId = useChatUiStore((state) => state.activeChannelId)
   const setActiveChannelId = useChatUiStore((state) => state.setActiveChannelId)
+  const activeModal = useChatUiStore((state) => state.activeModal)
+  const setActiveModal = useChatUiStore((state) => state.setActiveModal)
 
   if (!data) {
     return (
@@ -31,6 +34,9 @@ export default function App({ socket }) {
     <main className="chat">
       <nav className="chat-channels" aria-labelledby="channels-heading">
         <h2 id="channels-heading">Каналы</h2>
+        <button type="button" onClick={() => setActiveModal('createChannel')}>
+          Добавить канал
+        </button>
         <ul>
           {channels.map(({ id, name }) => (
             <li key={id}>
@@ -64,6 +70,7 @@ export default function App({ socket }) {
           <MessageComposer channelId={activeChannel.id} />
         </section>
       ) : <p className="chat-status" role="status">Каналов пока нет.</p>}
+      {activeModal === 'createChannel' && <CreateChannelDialog channels={channels} />}
     </main>
   )
 }

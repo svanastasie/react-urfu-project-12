@@ -17,7 +17,24 @@ async function fetchChatResource(resource, token, signal) {
   return response.json()
 }
 
-async function addChatMessage(queryClient, token, message) {
+async function postChatResource(resource, token, body) {
+  const response = await fetch(`/api/v1/${resource}`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  })
+
+  if (!response.ok) {
+    throw new Error(`Failed to create ${resource}: HTTP ${response.status}`)
+  }
+
+  return response.json()
+}
+
+async function appendChatItem(queryClient, token, resource, item) {
   const queryKey = chatQueryKey(token)
   const query = queryClient.getQueryCache().find({ queryKey, exact: true })
 
@@ -26,11 +43,11 @@ async function addChatMessage(queryClient, token, message) {
   }
 
   queryClient.setQueryData(queryKey, (data) => {
-    if (!data || data.messages.some(({ id }) => id === message.id)) {
+    if (!data || data[resource].some(({ id }) => id === item.id)) {
       return data
     }
 
-    return { ...data, messages: [...data.messages, message] }
+    return { ...data, [resource]: [...data[resource], item] }
   })
 }
 
@@ -44,7 +61,7 @@ export function useChatData(socket) {
     }
 
     const handleNewMessage = (message) => {
-      void addChatMessage(queryClient, token, message)
+      void appendChatItem(queryClient, token, 'messages', message)
     }
 
     const handleConnect = async () => {
@@ -82,22 +99,17 @@ export function useSendMessage() {
 
   return useMutation({
     networkMode: 'always',
-    mutationFn: async ({ token, ...message }) => {
-      const response = await fetch('/api/v1/messages', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(message),
-      })
+    mutationFn: ({ token, ...message }) => postChatResource('messages', token, message),
+    onSuccess: (message, { token }) => appendChatItem(queryClient, token, 'messages', message),
+  })
+}
 
-      if (!response.ok) {
-        throw new Error(`Failed to send message: HTTP ${response.status}`)
-      }
+export function useCreateChannel() {
+  const queryClient = useQueryClient()
 
-      return response.json()
-    },
-    onSuccess: (message, { token }) => addChatMessage(queryClient, token, message),
+  return useMutation({
+    networkMode: 'always',
+    mutationFn: ({ token, name }) => postChatResource('channels', token, { name }),
+    onSuccess: (channel, { token }) => appendChatItem(queryClient, token, 'channels', channel),
   })
 }
