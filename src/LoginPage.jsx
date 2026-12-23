@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useForm } from '@mantine/form'
 import { useNavigate } from 'react-router'
 import { useAuthStore } from './authStore.js'
@@ -5,6 +6,7 @@ import { useAuthStore } from './authStore.js'
 export default function LoginPage() {
   const navigate = useNavigate()
   const setToken = useAuthStore((state) => state.setToken)
+  const [submitError, setSubmitError] = useState('')
   const form = useForm({
     initialValues: {
       username: '',
@@ -13,11 +15,24 @@ export default function LoginPage() {
   })
 
   const handleSubmit = async ({ username, password }) => {
-    const response = await fetch('/api/v1/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
-    })
+    setSubmitError('')
+
+    let response
+    try {
+      response = await fetch('/api/v1/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      })
+    } catch {
+      setSubmitError('Не удалось подключиться к серверу. Проверьте подключение и попробуйте снова.')
+      return
+    }
+
+    if (response.status === 401) {
+      setSubmitError('Неверное имя пользователя или пароль')
+      return
+    }
 
     if (!response.ok) {
       return
@@ -52,6 +67,7 @@ export default function LoginPage() {
             {...form.getInputProps('password')}
           />
         </div>
+        {submitError && <p role="alert">{submitError}</p>}
         <button type="submit" disabled={form.submitting}>Войти</button>
       </form>
     </main>
