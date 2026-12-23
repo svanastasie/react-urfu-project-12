@@ -1,3 +1,12 @@
+import '@mantine/core/styles/default-css-variables.layer.css'
+import '@mantine/core/styles/global.layer.css'
+import '@mantine/core/styles/UnstyledButton.layer.css'
+import '@mantine/core/styles/CloseButton.layer.css'
+import '@mantine/core/styles/Loader.layer.css'
+import '@mantine/core/styles/Notification.layer.css'
+import '@mantine/notifications/styles.layer.css'
+import { MantineProvider } from '@mantine/core'
+import { Notifications } from '@mantine/notifications'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createInstance } from 'i18next'
 import { StrictMode } from 'react'
@@ -26,24 +35,27 @@ export default async function init(socket) {
   return (
     <StrictMode>
       <I18nextProvider i18n={i18n}>
-        <QueryClientProvider client={queryClient}>
-          <BrowserRouter>
-            <Header />
-            <Routes>
-              <Route
-                path="/"
-                element={(
-                  <RequireAuth>
-                    <App socket={socket} />
-                  </RequireAuth>
-                )}
-              />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/signup" element={<SignupPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </BrowserRouter>
-        </QueryClientProvider>
+        <MantineProvider defaultColorScheme="auto">
+          <Notifications />
+          <QueryClientProvider client={queryClient}>
+            <BrowserRouter>
+              <Header />
+              <Routes>
+                <Route
+                  path="/"
+                  element={(
+                    <RequireAuth>
+                      <App socket={socket} />
+                    </RequireAuth>
+                  )}
+                />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/signup" element={<SignupPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </BrowserRouter>
+          </QueryClientProvider>
+        </MantineProvider>
       </I18nextProvider>
     </StrictMode>
   )
