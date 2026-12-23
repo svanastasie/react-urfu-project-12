@@ -1,4 +1,5 @@
-import CreateChannelDialog from './CreateChannelDialog.jsx'
+import ChannelActions from './ChannelActions.jsx'
+import ChannelNameDialog from './ChannelNameDialog.jsx'
 import MessageComposer from './MessageComposer.jsx'
 import { useChatData } from './chatQueries.js'
 import { useChatUiStore } from './chatUiStore.js'
@@ -29,17 +30,18 @@ export default function App({ socket }) {
     ?? channels.find(({ name }) => name === 'general')
     ?? channels[0]
   const channelMessages = messages.filter(({ channelId }) => channelId === activeChannel?.id)
+  const channelToRename = channels.find(({ id }) => id === activeModal?.channelId)
 
   return (
     <main className="chat">
       <nav className="chat-channels" aria-labelledby="channels-heading">
         <h2 id="channels-heading">Каналы</h2>
-        <button type="button" onClick={() => setActiveModal('createChannel')}>
+        <button type="button" onClick={() => setActiveModal({ type: 'createChannel' })}>
           Добавить канал
         </button>
         <ul>
-          {channels.map(({ id, name }) => (
-            <li key={id}>
+          {channels.map(({ id, name, removable }) => (
+            <li key={id} className="channel-row">
               <button
                 type="button"
                 aria-pressed={id === activeChannel?.id}
@@ -47,6 +49,12 @@ export default function App({ socket }) {
               >
                 # {name}
               </button>
+              {removable && (
+                <ChannelActions
+                  name={name}
+                  onRename={() => setActiveModal({ type: 'renameChannel', channelId: id })}
+                />
+              )}
             </li>
           ))}
         </ul>
@@ -70,7 +78,12 @@ export default function App({ socket }) {
           <MessageComposer channelId={activeChannel.id} />
         </section>
       ) : <p className="chat-status" role="status">Каналов пока нет.</p>}
-      {activeModal === 'createChannel' && <CreateChannelDialog channels={channels} />}
+      {activeModal?.type === 'createChannel' && (
+        <ChannelNameDialog key="createChannel" channels={channels} />
+      )}
+      {activeModal?.type === 'renameChannel' && channelToRename && (
+        <ChannelNameDialog key={channelToRename.id} channels={channels} channel={channelToRename} />
+      )}
     </main>
   )
 }

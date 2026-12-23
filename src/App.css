@@ -40,6 +40,49 @@
   font-weight: 600;
 }
 
+.channel-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.channel-actions {
+  position: relative;
+}
+
+.channel-actions summary {
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.35rem;
+  color: var(--text-h);
+  list-style: none;
+  cursor: pointer;
+}
+
+.channel-actions summary::-webkit-details-marker {
+  display: none;
+}
+
+.channel-actions summary:hover,
+.channel-actions[open] summary {
+  background: var(--accent-bg);
+}
+
+.channel-actions-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: 1;
+  width: max-content;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.channel-actions-menu button {
+  margin: 0;
+}
+
 .chat-conversation {
   display: flex;
   flex-direction: column;

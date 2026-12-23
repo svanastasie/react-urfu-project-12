@@ -17,9 +17,9 @@ async function fetchChatResource(resource, token, signal) {
   return response.json()
 }
 
-async function postChatResource(resource, token, body) {
+async function writeChatResource(resource, method, token, body) {
   const response = await fetch(`/api/v1/${resource}`, {
-    method: 'POST',
+    method,
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
@@ -28,13 +28,13 @@ async function postChatResource(resource, token, body) {
   })
 
   if (!response.ok) {
-    throw new Error(`Failed to create ${resource}: HTTP ${response.status}`)
+    throw new Error(`${method} ${resource} failed: HTTP ${response.status}`)
   }
 
   return response.json()
 }
 
-async function appendChatItem(queryClient, token, resource, item) {
+async function updateChatData(queryClient, token, update) {
   const queryKey = chatQueryKey(token)
   const query = queryClient.getQueryCache().find({ queryKey, exact: true })
 
@@ -42,13 +42,24 @@ async function appendChatItem(queryClient, token, resource, item) {
     await query.promise?.catch(() => undefined)
   }
 
-  queryClient.setQueryData(queryKey, (data) => {
-    if (!data || data[resource].some(({ id }) => id === item.id)) {
+  queryClient.setQueryData(queryKey, (data) => data && update(data))
+}
+
+function appendChatItem(queryClient, token, resource, item) {
+  return updateChatData(queryClient, token, (data) => {
+    if (data[resource].some(({ id }) => id === item.id)) {
       return data
     }
 
     return { ...data, [resource]: [...data[resource], item] }
   })
+}
+
+function replaceChatChannel(queryClient, token, channel) {
+  return updateChatData(queryClient, token, (data) => ({
+    ...data,
+    channels: data.channels.map((current) => current.id === channel.id ? channel : current),
+  }))
 }
 
 export function useChatData(socket) {
@@ -99,17 +110,21 @@ export function useSendMessage() {
 
   return useMutation({
     networkMode: 'always',
-    mutationFn: ({ token, ...message }) => postChatResource('messages', token, message),
+    mutationFn: ({ token, ...message }) => writeChatResource('messages', 'POST', token, message),
     onSuccess: (message, { token }) => appendChatItem(queryClient, token, 'messages', message),
   })
 }
 
-export function useCreateChannel() {
+export function useSaveChannel() {
   const queryClient = useQueryClient()
 
   return useMutation({
     networkMode: 'always',
-    mutationFn: ({ token, name }) => postChatResource('channels', token, { name }),
-    onSuccess: (channel, { token }) => appendChatItem(queryClient, token, 'channels', channel),
+    mutationFn: ({ token, channelId, name }) => channelId
+      ? writeChatResource(`channels/${encodeURIComponent(channelId)}`, 'PATCH', token, { name })
+      : writeChatResource('channels', 'POST', token, { name }),
+    onSuccess: (channel, { token, channelId }) => channelId
+      ? replaceChatChannel(queryClient, token, channel)
+      : appendChatItem(queryClient, token, 'channels', channel),
   })
 }

@@ -1,25 +1,26 @@
 import { hasLength, useForm } from '@mantine/form'
 import { useEffect, useRef } from 'react'
 import { useAuthStore } from './authStore.js'
-import { useCreateChannel } from './chatQueries.js'
+import { useSaveChannel } from './chatQueries.js'
 import { useChatUiStore } from './chatUiStore.js'
 
 const validateLength = hasLength({ min: 3, max: 20 }, 'Введите от 3 до 20 символов.')
 
-export default function CreateChannelDialog({ channels }) {
+export default function ChannelNameDialog({ channels, channel }) {
   const dialogRef = useRef(null)
   const submittingRef = useRef(false)
   const token = useAuthStore((state) => state.token)
   const setActiveChannelId = useChatUiStore((state) => state.setActiveChannelId)
   const setActiveModal = useChatUiStore((state) => state.setActiveModal)
-  const { mutate: createChannel, isPending, isError } = useCreateChannel()
+  const { mutate: saveChannel, isPending, isError } = useSaveChannel()
+  const isRename = Boolean(channel)
   const form = useForm({
-    initialValues: { name: '' },
+    initialValues: { name: channel?.name ?? '' },
     validate: {
       name: (value) => {
         const name = value.trim().toLowerCase()
         return validateLength(value)
-          ?? (channels.some((channel) => channel.name.trim().toLowerCase() === name)
+          ?? (channels.some((other) => other.id !== channel?.id && other.name.trim().toLowerCase() === name)
             ? 'Канал с таким именем уже существует.'
             : null)
       },
@@ -44,9 +45,11 @@ export default function CreateChannelDialog({ channels }) {
     }
 
     submittingRef.current = true
-    createChannel({ token, name: name.trim() }, {
-      onSuccess: (channel) => {
-        setActiveChannelId(channel.id)
+    saveChannel({ token, channelId: channel?.id, name: name.trim() }, {
+      onSuccess: (savedChannel) => {
+        if (!isRename) {
+          setActiveChannelId(savedChannel.id)
+        }
         setActiveModal(null)
       },
       onSettled: () => {
@@ -59,13 +62,13 @@ export default function CreateChannelDialog({ channels }) {
     <dialog
       ref={dialogRef}
       className="channel-dialog"
-      aria-labelledby="create-channel-title"
+      aria-labelledby="channel-dialog-title"
       onCancel={(event) => {
         event.preventDefault()
         closeDialog()
       }}
     >
-      <h2 id="create-channel-title">Добавить канал</h2>
+      <h2 id="channel-dialog-title">{isRename ? 'Переименовать канал' : 'Добавить канал'}</h2>
       <form onSubmit={(event) => form.onSubmit(handleSubmit)(event)}>
         <label htmlFor="channel-name">Название канала</label>
         <input
@@ -78,11 +81,16 @@ export default function CreateChannelDialog({ channels }) {
           {...form.getInputProps('name', { withError: false })}
         />
         {form.errors.name && <p id="channel-name-error" role="alert">{form.errors.name}</p>}
-        {isError && <p role="alert">Не удалось создать канал. Попробуйте снова.</p>}
+        {isError && (
+          <p role="alert">
+            {isRename ? 'Не удалось переименовать канал.' : 'Не удалось создать канал.'}
+            {' Попробуйте снова.'}
+          </p>
+        )}
         <div className="channel-dialog-actions">
           <button type="button" onClick={closeDialog} disabled={isPending}>Отмена</button>
           <button type="submit" disabled={isPending}>
-            {isPending ? 'Добавляем…' : 'Добавить'}
+            {isRename ? 'Сохранить' : 'Добавить'}
           </button>
         </div>
       </form>
