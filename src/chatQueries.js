@@ -47,10 +47,18 @@ export function useChatData(socket) {
       void addChatMessage(queryClient, token, message)
     }
 
+    const handleConnect = async () => {
+      const filters = { queryKey: chatQueryKey(token), exact: true }
+      await queryClient.cancelQueries(filters)
+      await queryClient.invalidateQueries(filters)
+    }
+
     socket.on('newMessage', handleNewMessage)
+    socket.on('connect', handleConnect)
 
     return () => {
       socket.off('newMessage', handleNewMessage)
+      socket.off('connect', handleConnect)
     }
   }, [socket, token, queryClient])
 
