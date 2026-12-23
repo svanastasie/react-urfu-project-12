@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { useAuthStore } from './authStore.js'
 
 const chatQueryKey = (token) => ['chat', token]
@@ -16,8 +17,42 @@ async function fetchChatResource(resource, token, signal) {
   return response.json()
 }
 
-export function useChatData() {
+async function addChatMessage(queryClient, token, message) {
+  const queryKey = chatQueryKey(token)
+  const query = queryClient.getQueryCache().find({ queryKey, exact: true })
+
+  if (query?.state.fetchStatus === 'fetching') {
+    await query.promise?.catch(() => undefined)
+  }
+
+  queryClient.setQueryData(queryKey, (data) => {
+    if (!data || data.messages.some(({ id }) => id === message.id)) {
+      return data
+    }
+
+    return { ...data, messages: [...data.messages, message] }
+  })
+}
+
+export function useChatData(socket) {
   const token = useAuthStore((state) => state.token)
+  const queryClient = useQueryClient()
+
+  useEffect(() => {
+    if (!socket || !token) {
+      return
+    }
+
+    const handleNewMessage = (message) => {
+      void addChatMessage(queryClient, token, message)
+    }
+
+    socket.on('newMessage', handleNewMessage)
+
+    return () => {
+      socket.off('newMessage', handleNewMessage)
+    }
+  }, [socket, token, queryClient])
 
   return useQuery({
     queryKey: chatQueryKey(token),
@@ -55,16 +90,6 @@ export function useSendMessage() {
 
       return response.json()
     },
-    onSuccess: async (message, { token }) => {
-      const queryKey = chatQueryKey(token)
-      await queryClient.cancelQueries({ queryKey, exact: true })
-      queryClient.setQueryData(queryKey, (data) => {
-        if (!data || data.messages.some(({ id }) => id === message.id)) {
-          return data
-        }
-
-        return { ...data, messages: [...data.messages, message] }
-      })
-    },
+    onSuccess: (message, { token }) => addChatMessage(queryClient, token, message),
   })
 }

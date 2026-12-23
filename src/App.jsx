@@ -3,8 +3,8 @@ import { useChatData } from './chatQueries.js'
 import { useChatUiStore } from './chatUiStore.js'
 import './App.css'
 
-export default function App() {
-  const { data, isError, refetch } = useChatData()
+export default function App({ socket }) {
+  const { data, isError, refetch } = useChatData(socket)
   const activeChannelId = useChatUiStore((state) => state.activeChannelId)
   const setActiveChannelId = useChatUiStore((state) => state.setActiveChannelId)
 
