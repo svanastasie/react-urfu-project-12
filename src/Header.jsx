@@ -10,6 +10,7 @@ export default function Header() {
   const clearSession = useAuthStore((state) => state.clearSession)
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const appName = t('header.home')
 
   const handleLogout = () => {
     clearSession()
@@ -20,7 +21,8 @@ export default function Header() {
 
   return (
     <header className="site-header">
-      <Link to="/">{t('header.home')}</Link>
+      <title>{appName}</title>
+      <Link to="/">{appName}</Link>
       {token && <button type="button" onClick={handleLogout}>{t('header.logout')}</button>}
     </header>
   )
