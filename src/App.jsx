@@ -1,5 +1,6 @@
 import ChannelActions from './ChannelActions.jsx'
 import ChannelNameDialog from './ChannelNameDialog.jsx'
+import DeleteChannelDialog from './DeleteChannelDialog.jsx'
 import MessageComposer from './MessageComposer.jsx'
 import { useChatData } from './chatQueries.js'
 import { useChatUiStore } from './chatUiStore.js'
@@ -30,7 +31,7 @@ export default function App({ socket }) {
     ?? channels.find(({ name }) => name === 'general')
     ?? channels[0]
   const channelMessages = messages.filter(({ channelId }) => channelId === activeChannel?.id)
-  const channelToRename = channels.find(({ id }) => id === activeModal?.channelId)
+  const modalChannel = channels.find(({ id, removable }) => removable && id === activeModal?.channelId)
 
   return (
     <main className="chat">
@@ -53,6 +54,7 @@ export default function App({ socket }) {
                 <ChannelActions
                   name={name}
                   onRename={() => setActiveModal({ type: 'renameChannel', channelId: id })}
+                  onDelete={() => setActiveModal({ type: 'deleteChannel', channelId: id })}
                 />
               )}
             </li>
@@ -81,8 +83,11 @@ export default function App({ socket }) {
       {activeModal?.type === 'createChannel' && (
         <ChannelNameDialog key="createChannel" channels={channels} />
       )}
-      {activeModal?.type === 'renameChannel' && channelToRename && (
-        <ChannelNameDialog key={channelToRename.id} channels={channels} channel={channelToRename} />
+      {activeModal?.type === 'renameChannel' && modalChannel && (
+        <ChannelNameDialog key={modalChannel.id} channels={channels} channel={modalChannel} />
+      )}
+      {activeModal?.type === 'deleteChannel' && modalChannel && (
+        <DeleteChannelDialog key={modalChannel.id} channel={modalChannel} />
       )}
     </main>
   )

@@ -1,7 +1,12 @@
-export default function ChannelActions({ name, onRename }) {
+export default function ChannelActions({ name, onRename, onDelete }) {
   const closeMenu = (details) => {
     details.open = false
     details.querySelector('summary').focus()
+  }
+
+  const selectAction = (event, action) => {
+    closeMenu(event.currentTarget.closest('details'))
+    action()
   }
 
   return (
@@ -21,14 +26,11 @@ export default function ChannelActions({ name, onRename }) {
     >
       <summary aria-label={`Управление каналом ${name}`}>⋯</summary>
       <div className="channel-actions-menu">
-        <button
-          type="button"
-          onClick={(event) => {
-            closeMenu(event.currentTarget.closest('details'))
-            onRename()
-          }}
-        >
+        <button type="button" onClick={(event) => selectAction(event, onRename)}>
           Переименовать
+        </button>
+        <button type="button" onClick={(event) => selectAction(event, onDelete)}>
+          Удалить
         </button>
       </div>
     </details>

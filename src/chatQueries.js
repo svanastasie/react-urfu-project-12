@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useAuthStore } from './authStore.js'
+import { useChatUiStore } from './chatUiStore.js'
 
 const chatQueryKey = (token) => ['chat', token]
 
@@ -22,7 +23,7 @@ async function writeChatResource(resource, method, token, body) {
     method,
     headers: {
       Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
+      ...(body && { 'Content-Type': 'application/json' }),
     },
     body: JSON.stringify(body),
   })
@@ -47,6 +48,10 @@ async function updateChatData(queryClient, token, update) {
 
 function appendChatItem(queryClient, token, resource, item) {
   return updateChatData(queryClient, token, (data) => {
+    if (resource === 'messages' && !data.channels.some(({ id }) => id === item.channelId)) {
+      return data
+    }
+
     if (data[resource].some(({ id }) => id === item.id)) {
       return data
     }
@@ -62,6 +67,16 @@ function replaceChatChannel(queryClient, token, channel) {
   }))
 }
 
+async function removeChatChannel(queryClient, token, channelId) {
+  await updateChatData(queryClient, token, (data) => ({
+    ...data,
+    channels: data.channels.filter(({ id }) => id !== channelId),
+    messages: data.messages.filter(({ channelId: id }) => id !== channelId),
+  }))
+
+  useChatUiStore.getState().clearRemovedChannel(channelId)
+}
+
 export function useChatData(socket) {
   const token = useAuthStore((state) => state.token)
   const queryClient = useQueryClient()
@@ -75,6 +90,18 @@ export function useChatData(socket) {
       void appendChatItem(queryClient, token, 'messages', message)
     }
 
+    const handleNewChannel = (channel) => {
+      void appendChatItem(queryClient, token, 'channels', channel)
+    }
+
+    const handleRenameChannel = (channel) => {
+      void replaceChatChannel(queryClient, token, channel)
+    }
+
+    const handleRemoveChannel = ({ id }) => {
+      void removeChatChannel(queryClient, token, id)
+    }
+
     const handleConnect = async () => {
       const filters = { queryKey: chatQueryKey(token), exact: true }
       await queryClient.cancelQueries(filters)
@@ -82,10 +109,16 @@ export function useChatData(socket) {
     }
 
     socket.on('newMessage', handleNewMessage)
+    socket.on('newChannel', handleNewChannel)
+    socket.on('renameChannel', handleRenameChannel)
+    socket.on('removeChannel', handleRemoveChannel)
     socket.on('connect', handleConnect)
 
     return () => {
       socket.off('newMessage', handleNewMessage)
+      socket.off('newChannel', handleNewChannel)
+      socket.off('renameChannel', handleRenameChannel)
+      socket.off('removeChannel', handleRemoveChannel)
       socket.off('connect', handleConnect)
     }
   }, [socket, token, queryClient])
@@ -126,5 +159,15 @@ export function useSaveChannel() {
     onSuccess: (channel, { token, channelId }) => channelId
       ? replaceChatChannel(queryClient, token, channel)
       : appendChatItem(queryClient, token, 'channels', channel),
+  })
+}
+
+export function useDeleteChannel() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    networkMode: 'always',
+    mutationFn: ({ token, channelId }) => writeChatResource(`channels/${encodeURIComponent(channelId)}`, 'DELETE', token),
+    onSuccess: (_, { token, channelId }) => removeChatChannel(queryClient, token, channelId),
   })
 }

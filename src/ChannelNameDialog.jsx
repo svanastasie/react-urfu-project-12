@@ -1,5 +1,6 @@
 import { hasLength, useForm } from '@mantine/form'
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
+import ChannelDialog from './ChannelDialog.jsx'
 import { useAuthStore } from './authStore.js'
 import { useSaveChannel } from './chatQueries.js'
 import { useChatUiStore } from './chatUiStore.js'
@@ -7,7 +8,6 @@ import { useChatUiStore } from './chatUiStore.js'
 const validateLength = hasLength({ min: 3, max: 20 }, 'Введите от 3 до 20 символов.')
 
 export default function ChannelNameDialog({ channels, channel }) {
-  const dialogRef = useRef(null)
   const submittingRef = useRef(false)
   const token = useAuthStore((state) => state.token)
   const setActiveChannelId = useChatUiStore((state) => state.setActiveChannelId)
@@ -26,12 +26,6 @@ export default function ChannelNameDialog({ channels, channel }) {
       },
     },
   })
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    dialog.showModal()
-    return () => dialog.close()
-  }, [])
 
   const closeDialog = () => {
     if (!submittingRef.current) {
@@ -59,16 +53,7 @@ export default function ChannelNameDialog({ channels, channel }) {
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="channel-dialog"
-      aria-labelledby="channel-dialog-title"
-      onCancel={(event) => {
-        event.preventDefault()
-        closeDialog()
-      }}
-    >
-      <h2 id="channel-dialog-title">{isRename ? 'Переименовать канал' : 'Добавить канал'}</h2>
+    <ChannelDialog title={isRename ? 'Переименовать канал' : 'Добавить канал'} onCancel={closeDialog}>
       <form onSubmit={(event) => form.onSubmit(handleSubmit)(event)}>
         <label htmlFor="channel-name">Название канала</label>
         <input
@@ -94,6 +79,6 @@ export default function ChannelNameDialog({ channels, channel }) {
           </button>
         </div>
       </form>
-    </dialog>
+    </ChannelDialog>
   )
 }
