@@ -1,4 +1,7 @@
+import { useTranslation } from 'react-i18next'
+
 export default function ChannelActions({ name, onRename, onDelete }) {
+  const { t } = useTranslation()
   const closeMenu = (details) => {
     details.open = false
     details.querySelector('summary').focus()
@@ -24,13 +27,13 @@ export default function ChannelActions({ name, onRename, onDelete }) {
         }
       }}
     >
-      <summary aria-label={`Управление каналом ${name}`}>⋯</summary>
+      <summary aria-label={t('channels.actionsLabel', { name })}>⋯</summary>
       <div className="channel-actions-menu">
         <button type="button" onClick={(event) => selectAction(event, onRename)}>
-          Переименовать
+          {t('channels.rename.action')}
         </button>
         <button type="button" onClick={(event) => selectAction(event, onDelete)}>
-          Удалить
+          {t('channels.delete.action')}
         </button>
       </div>
     </details>

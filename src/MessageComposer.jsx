@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useAuthStore } from './authStore.js'
 import { useSendMessage } from './chatQueries.js'
 
 export default function MessageComposer({ channelId }) {
+  const { t } = useTranslation()
   const token = useAuthStore((state) => state.token)
   const username = useAuthStore((state) => state.username)
   const [draft, setDraft] = useState('')
@@ -30,14 +32,14 @@ export default function MessageComposer({ channelId }) {
   if (!username) {
     return (
       <p className="chat-status">
-        <Link to="/login">Войдите заново</Link>, чтобы отправлять сообщения.
+        <Trans i18nKey="chat.composer.relogin" components={{ loginLink: <Link to="/login" /> }} />
       </p>
     )
   }
 
   return (
     <form className="chat-composer" onSubmit={handleSubmit}>
-      <label htmlFor="message">Новое сообщение</label>
+      <label htmlFor="message">{t('chat.composer.label')}</label>
       <textarea
         id="message"
         name="message"
@@ -46,9 +48,9 @@ export default function MessageComposer({ channelId }) {
         onChange={(event) => setDraft(event.target.value)}
         readOnly={isPending}
       />
-      {isError && <p role="alert">Не удалось отправить сообщение.</p>}
+      {isError && <p role="alert">{t('chat.composer.sendError')}</p>}
       <button type="submit" disabled={!body || isPending}>
-        {isPending ? 'Отправляем…' : 'Отправить'}
+        {t(isPending ? 'chat.composer.sending' : 'chat.composer.send')}
       </button>
     </form>
   )
