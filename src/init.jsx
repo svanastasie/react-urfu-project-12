@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import App from './App.jsx'
 import LoginPage from './LoginPage.jsx'
+import NotFoundPage from './NotFoundPage.jsx'
 import './index.css'
 
 export default async function init(socket) {
@@ -11,6 +12,7 @@ export default async function init(socket) {
         <Routes>
           <Route path="/" element={<App socket={socket} />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </BrowserRouter>
     </StrictMode>
