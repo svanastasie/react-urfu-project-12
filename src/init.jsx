@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import App from './App.jsx'
@@ -7,22 +8,26 @@ import RequireAuth from './RequireAuth.jsx'
 import './index.css'
 
 export default async function init(socket) {
+  const queryClient = new QueryClient()
+
   return (
     <StrictMode>
-      <BrowserRouter>
-        <Routes>
-          <Route
-            path="/"
-            element={(
-              <RequireAuth>
-                <App socket={socket} />
-              </RequireAuth>
-            )}
-          />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </BrowserRouter>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <Routes>
+            <Route
+              path="/"
+              element={(
+                <RequireAuth>
+                  <App socket={socket} />
+                </RequireAuth>
+              )}
+            />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </BrowserRouter>
+      </QueryClientProvider>
     </StrictMode>
   )
 }
