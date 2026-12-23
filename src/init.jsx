@@ -5,6 +5,7 @@ import App from './App.jsx'
 import LoginPage from './LoginPage.jsx'
 import NotFoundPage from './NotFoundPage.jsx'
 import RequireAuth from './RequireAuth.jsx'
+import SignupPage from './SignupPage.jsx'
 import './index.css'
 
 export default async function init(socket) {
@@ -24,6 +25,7 @@ export default async function init(socket) {
               )}
             />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </BrowserRouter>

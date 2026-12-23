@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useForm } from '@mantine/form'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useAuthStore } from './authStore.js'
 
 export default function LoginPage() {
@@ -69,6 +69,7 @@ export default function LoginPage() {
         {submitError && <p role="alert">{submitError}</p>}
         <button type="submit" disabled={form.submitting}>Войти</button>
       </form>
+      <p><Link to="/signup">Регистрация</Link></p>
     </main>
   )
 }
