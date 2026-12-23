@@ -1,18 +1,20 @@
 import { hasLength, matchesField, useForm } from '@mantine/form'
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useAuthStore } from './authStore.js'
 
-const validateUsernameLength = hasLength({ min: 3, max: 20 }, 'Введите от 3 до 20 символов.')
-const validatePasswordMatch = matchesField('password', 'Пароли должны совпадать.')
+const validateUsernameLength = hasLength({ min: 3, max: 20 }, 'auth.signup.errors.usernameLength')
+const validatePasswordMatch = matchesField('password', 'auth.signup.errors.passwordMismatch')
 
 const fields = [
-  { name: 'username', label: 'Имя пользователя', type: 'text', autoComplete: 'username' },
-  { name: 'password', label: 'Пароль', type: 'password', autoComplete: 'new-password' },
-  { name: 'confirmPassword', label: 'Подтверждение пароля', type: 'password', autoComplete: 'new-password' },
+  { name: 'username', type: 'text', autoComplete: 'username' },
+  { name: 'password', type: 'password', autoComplete: 'new-password' },
+  { name: 'confirmPassword', type: 'password', autoComplete: 'new-password' },
 ]
 
 export default function SignupPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const setSession = useAuthStore((state) => state.setSession)
   const submittingRef = useRef(false)
@@ -20,17 +22,17 @@ export default function SignupPage() {
   const form = useForm({
     initialValues: { username: '', password: '', confirmPassword: '' },
     validate: {
-      username: (value) => value.trim() ? validateUsernameLength(value) : 'Введите имя пользователя.',
+      username: (value) => value.trim() ? validateUsernameLength(value) : 'auth.signup.errors.usernameRequired',
       password: (value) => {
         if (!value.trim()) {
-          return 'Введите пароль.'
+          return 'auth.signup.errors.passwordRequired'
         }
 
-        return value.length < 6 ? 'Пароль должен содержать не менее 6 символов.' : null
+        return value.length < 6 ? 'auth.signup.errors.passwordLength' : null
       },
       confirmPassword: (value, values) => value.trim()
         ? validatePasswordMatch(value, values)
-        : 'Подтвердите пароль.',
+        : 'auth.signup.errors.confirmPasswordRequired',
     },
   })
 
@@ -45,7 +47,7 @@ export default function SignupPage() {
       })
 
       if (response.status === 409) {
-        form.setFieldError('username', 'Пользователь с таким именем уже существует.')
+        form.setFieldError('username', 'auth.signup.errors.usernameTaken')
         return
       }
 
@@ -56,7 +58,7 @@ export default function SignupPage() {
       setSession(await response.json())
       navigate('/', { replace: true })
     } catch {
-      setSubmitError('Не удалось зарегистрироваться. Попробуйте снова.')
+      setSubmitError('auth.signup.errors.requestFailed')
     } finally {
       submittingRef.current = false
     }
@@ -74,15 +76,15 @@ export default function SignupPage() {
 
   return (
     <main>
-      <h1>Регистрация</h1>
+      <h1>{t('auth.signup.title')}</h1>
       <form className="signup-form" noValidate onSubmit={handleFormSubmit}>
-        {fields.map(({ name, label, type, autoComplete }) => {
+        {fields.map(({ name, type, autoComplete }) => {
           const id = `signup-${name}`
           const error = form.errors[name]
 
           return (
             <div className="signup-field" key={name}>
-              <label htmlFor={id}>{label}</label>
+              <label htmlFor={id}>{t(`auth.fields.${name}`)}</label>
               <input
                 id={id}
                 name={name}
@@ -94,13 +96,13 @@ export default function SignupPage() {
                 aria-describedby={error ? `${id}-error` : undefined}
                 {...form.getInputProps(name, { withError: false })}
               />
-              {error && <p id={`${id}-error`} role="alert">{error}</p>}
+              {error && <p id={`${id}-error`} role="alert">{t(error)}</p>}
             </div>
           )
         })}
-        {submitError && <p role="alert">{submitError}</p>}
+        {submitError && <p role="alert">{t(submitError)}</p>}
         <button type="submit" disabled={form.submitting}>
-          {form.submitting ? 'Регистрируем…' : 'Зарегистрироваться'}
+          {t(form.submitting ? 'auth.signup.submitting' : 'auth.signup.submit')}
         </button>
       </form>
     </main>

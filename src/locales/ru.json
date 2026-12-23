@@ -2,5 +2,39 @@
   "header": {
     "home": "Hexlet Chat",
     "logout": "Выйти"
+  },
+  "auth": {
+    "fields": {
+      "username": "Имя пользователя",
+      "password": "Пароль",
+      "confirmPassword": "Подтверждение пароля"
+    },
+    "login": {
+      "title": "Вход",
+      "submit": "Войти",
+      "errors": {
+        "connection": "Не удалось подключиться к серверу. Проверьте подключение и попробуйте снова.",
+        "invalidCredentials": "Неверное имя пользователя или пароль"
+      }
+    },
+    "signup": {
+      "title": "Регистрация",
+      "submit": "Зарегистрироваться",
+      "submitting": "Регистрируем…",
+      "errors": {
+        "usernameRequired": "Введите имя пользователя.",
+        "usernameLength": "Введите от 3 до 20 символов.",
+        "passwordRequired": "Введите пароль.",
+        "passwordLength": "Пароль должен содержать не менее 6 символов.",
+        "confirmPasswordRequired": "Подтвердите пароль.",
+        "passwordMismatch": "Пароли должны совпадать.",
+        "usernameTaken": "Пользователь с таким именем уже существует.",
+        "requestFailed": "Не удалось зарегистрироваться. Попробуйте снова."
+      }
+    }
+  },
+  "notFound": {
+    "title": "404 — Страница не найдена",
+    "home": "На главную"
   }
 }

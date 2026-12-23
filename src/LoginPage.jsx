@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useForm } from '@mantine/form'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { useAuthStore } from './authStore.js'
 
 export default function LoginPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const setSession = useAuthStore((state) => state.setSession)
   const [submitError, setSubmitError] = useState('')
@@ -25,12 +27,12 @@ export default function LoginPage() {
         body: JSON.stringify({ username, password }),
       })
     } catch {
-      setSubmitError('Не удалось подключиться к серверу. Проверьте подключение и попробуйте снова.')
+      setSubmitError('auth.login.errors.connection')
       return
     }
 
     if (response.status === 401) {
-      setSubmitError('Неверное имя пользователя или пароль')
+      setSubmitError('auth.login.errors.invalidCredentials')
       return
     }
 
@@ -44,10 +46,10 @@ export default function LoginPage() {
 
   return (
     <main>
-      <h1>Вход</h1>
+      <h1>{t('auth.login.title')}</h1>
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <div>
-          <label htmlFor="username">Имя пользователя</label>
+          <label htmlFor="username">{t('auth.fields.username')}</label>
           <input
             id="username"
             name="username"
@@ -57,7 +59,7 @@ export default function LoginPage() {
           />
         </div>
         <div>
-          <label htmlFor="password">Пароль</label>
+          <label htmlFor="password">{t('auth.fields.password')}</label>
           <input
             id="password"
             name="password"
@@ -66,10 +68,10 @@ export default function LoginPage() {
             {...form.getInputProps('password')}
           />
         </div>
-        {submitError && <p role="alert">{submitError}</p>}
-        <button type="submit" disabled={form.submitting}>Войти</button>
+        {submitError && <p role="alert">{t(submitError)}</p>}
+        <button type="submit" disabled={form.submitting}>{t('auth.login.submit')}</button>
       </form>
-      <p><Link to="/signup">Регистрация</Link></p>
+      <p><Link to="/signup">{t('auth.signup.title')}</Link></p>
     </main>
   )
 }
