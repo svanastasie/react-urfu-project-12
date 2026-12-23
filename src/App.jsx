@@ -1,3 +1,4 @@
+import MessageComposer from './MessageComposer.jsx'
 import { useChatData } from './chatQueries.js'
 import { useChatUiStore } from './chatUiStore.js'
 import './App.css'
@@ -60,11 +61,7 @@ export default function App() {
               </ul>
             ) : <p>Пока нет сообщений.</p>}
           </div>
-          <form className="chat-composer" onSubmit={(event) => event.preventDefault()}>
-            <label htmlFor="message">Новое сообщение</label>
-            <textarea id="message" name="message" rows={2} />
-            <button type="submit" disabled>Отправить</button>
-          </form>
+          <MessageComposer channelId={activeChannel.id} />
         </section>
       ) : <p className="chat-status" role="status">Каналов пока нет.</p>}
     </main>

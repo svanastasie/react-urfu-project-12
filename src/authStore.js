@@ -5,11 +5,12 @@ export const useAuthStore = create(
   persist(
     (set) => ({
       token: null,
-      setToken: (token) => set({ token }),
+      username: null,
+      setSession: ({ token, username }) => set({ token, username }),
     }),
     {
       name: 'chat-auth',
-      partialize: ({ token }) => ({ token }),
+      partialize: ({ token, username }) => ({ token, username }),
     },
   ),
 )

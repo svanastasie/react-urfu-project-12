@@ -5,7 +5,7 @@ import { useAuthStore } from './authStore.js'
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const setToken = useAuthStore((state) => state.setToken)
+  const setSession = useAuthStore((state) => state.setSession)
   const [submitError, setSubmitError] = useState('')
   const form = useForm({
     initialValues: {
@@ -38,8 +38,7 @@ export default function LoginPage() {
       return
     }
 
-    const { token } = await response.json()
-    setToken(token)
+    setSession(await response.json())
     navigate('/', { replace: true })
   }
 
