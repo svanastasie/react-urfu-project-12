@@ -1,3 +1,6 @@
+import { useNetwork } from '@mantine/hooks'
+import { notifications } from '@mantine/notifications'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import ChannelActions from './ChannelActions.jsx'
 import ChannelNameDialog from './ChannelNameDialog.jsx'
@@ -9,18 +12,37 @@ import './App.css'
 
 export default function App({ socket }) {
   const { t } = useTranslation()
+  const { online } = useNetwork()
   const { data, isError, refetch } = useChatData(socket)
   const activeChannelId = useChatUiStore((state) => state.activeChannelId)
   const setActiveChannelId = useChatUiStore((state) => state.setActiveChannelId)
   const activeModal = useChatUiStore((state) => state.activeModal)
   const setActiveModal = useChatUiStore((state) => state.setActiveModal)
 
+  useEffect(() => {
+    if (!isError || !online) {
+      return
+    }
+
+    const id = 'chat-load-error'
+    notifications.show({
+      id,
+      color: 'red',
+      message: t('notifications.chatLoadError'),
+      closeButtonProps: { 'aria-label': t('common.close') },
+    })
+
+    return () => {
+      notifications.hide(id)
+    }
+  }, [isError, online, t])
+
   if (!data) {
     return (
       <main className="chat-status">
         {isError ? (
           <>
-            <p role="alert">{t('chat.loadError')}</p>
+            <p>{t('chat.loadError')}</p>
             <button type="button" onClick={() => refetch()}>{t('chat.retry')}</button>
           </>
         ) : <p role="status">{t('chat.loading')}</p>}

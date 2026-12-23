@@ -15,6 +15,7 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import App from './App.jsx'
 import Header from './Header.jsx'
 import LoginPage from './LoginPage.jsx'
+import NetworkNotifications from './NetworkNotifications.jsx'
 import NotFoundPage from './NotFoundPage.jsx'
 import RequireAuth from './RequireAuth.jsx'
 import SignupPage from './SignupPage.jsx'
@@ -37,6 +38,7 @@ export default async function init(socket) {
       <I18nextProvider i18n={i18n}>
         <MantineProvider defaultColorScheme="auto">
           <Notifications />
+          <NetworkNotifications />
           <QueryClientProvider client={queryClient}>
             <BrowserRouter>
               <Header />
