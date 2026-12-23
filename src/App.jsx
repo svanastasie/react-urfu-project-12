@@ -64,8 +64,8 @@ export default function App({ socket }) {
 
       {activeChannel ? (
         <section className="chat-conversation" aria-labelledby="channel-heading">
-          <h1 id="channel-heading"># {activeChannel.name}</h1>
-          <div className="chat-history">
+          <h1 id="channel-heading" title={`# ${activeChannel.name}`}># {activeChannel.name}</h1>
+          <div className="chat-history" role="region" aria-label="История сообщений" tabIndex={0}>
             {channelMessages.length ? (
               <ul aria-label="Сообщения">
                 {channelMessages.map(({ id, username, body }) => (
