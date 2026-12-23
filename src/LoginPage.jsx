@@ -1,6 +1,10 @@
 import { useForm } from '@mantine/form'
+import { useNavigate } from 'react-router'
+import { useAuthStore } from './authStore.js'
 
 export default function LoginPage() {
+  const navigate = useNavigate()
+  const setToken = useAuthStore((state) => state.setToken)
   const form = useForm({
     initialValues: {
       username: '',
@@ -8,10 +12,26 @@ export default function LoginPage() {
     },
   })
 
+  const handleSubmit = async ({ username, password }) => {
+    const response = await fetch('/api/v1/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    })
+
+    if (!response.ok) {
+      return
+    }
+
+    const { token } = await response.json()
+    setToken(token)
+    navigate('/', { replace: true })
+  }
+
   return (
     <main>
       <h1>Вход</h1>
-      <form onSubmit={(event) => event.preventDefault()}>
+      <form onSubmit={form.onSubmit(handleSubmit)}>
         <div>
           <label htmlFor="username">Имя пользователя</label>
           <input
@@ -32,7 +52,7 @@ export default function LoginPage() {
             {...form.getInputProps('password')}
           />
         </div>
-        <button type="submit">Войти</button>
+        <button type="submit" disabled={form.submitting}>Войти</button>
       </form>
     </main>
   )
