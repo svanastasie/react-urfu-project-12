@@ -7,6 +7,10 @@ export const useAuthStore = create(
       token: null,
       username: null,
       setSession: ({ token, username }) => set({ token, username }),
+      clearSession: () => {
+        set({ token: null, username: null })
+        useAuthStore.persist?.clearStorage()
+      },
     }),
     {
       name: 'chat-auth',
