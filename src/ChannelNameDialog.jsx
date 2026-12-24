@@ -5,6 +5,7 @@ import ChannelDialog from './ChannelDialog.jsx'
 import { useAuthStore } from './authStore.js'
 import { useSaveChannel } from './chatQueries.js'
 import { useChatUiStore } from './chatUiStore.js'
+import { filterProfanity } from './filterProfanity.js'
 
 const validateLength = hasLength({ min: 3, max: 20 }, 'channels.errors.nameLength')
 
@@ -17,13 +18,18 @@ export default function ChannelNameDialog({ channels, channel }) {
   const { mutate: saveChannel, isPending, isError } = useSaveChannel()
   const isRename = Boolean(channel)
   const action = isRename ? 'rename' : 'create'
+  const getSubmittedName = (value) => {
+    const name = value.trim()
+    return isRename ? name : filterProfanity(name)
+  }
   const form = useForm({
     initialValues: { name: channel?.name ?? '' },
+    transformValues: ({ name }) => ({ name: getSubmittedName(name) }),
     validate: {
       name: (value) => {
-        const name = value.trim().toLowerCase()
-        return validateLength(value)
-          ?? (channels.some((other) => other.id !== channel?.id && other.name.trim().toLowerCase() === name)
+        const name = getSubmittedName(value)
+        return validateLength(name)
+          ?? (channels.some((other) => other.id !== channel?.id && other.name.trim().toLowerCase() === name.toLowerCase())
             ? 'channels.errors.duplicateName'
             : null)
       },
@@ -42,7 +48,7 @@ export default function ChannelNameDialog({ channels, channel }) {
     }
 
     submittingRef.current = true
-    saveChannel({ token, channelId: channel?.id, name: name.trim() }, {
+    saveChannel({ token, channelId: channel?.id, name }, {
       onSuccess: (savedChannel) => {
         if (!isRename) {
           setActiveChannelId(savedChannel.id)
