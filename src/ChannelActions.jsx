@@ -1,41 +1,18 @@
+import { Menu } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 export default function ChannelActions({ onRename, onDelete }) {
   const { t } = useTranslation()
-  const closeMenu = (details) => {
-    details.open = false
-    details.querySelector('summary').focus()
-  }
-
-  const selectAction = (event, action) => {
-    closeMenu(event.currentTarget.closest('details'))
-    action()
-  }
 
   return (
-    <details
-      className="channel-actions"
-      name="channel-actions"
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          event.currentTarget.open = false
-        }
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && event.currentTarget.open) {
-          closeMenu(event.currentTarget)
-        }
-      }}
-    >
-      <summary role="button" aria-label={t('channels.actionsLabel')}>⋯</summary>
-      <div className="channel-actions-menu">
-        <button type="button" onClick={(event) => selectAction(event, onRename)}>
-          {t('channels.rename.action')}
-        </button>
-        <button type="button" onClick={(event) => selectAction(event, onDelete)}>
-          {t('channels.delete.action')}
-        </button>
-      </div>
-    </details>
+    <Menu position="bottom-end">
+      <Menu.Target>
+        <button type="button" aria-label={t('channels.actionsLabel')}>⋯</button>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Item onClick={onRename}>{t('channels.rename.action')}</Menu.Item>
+        <Menu.Item onClick={onDelete}>{t('channels.delete.action')}</Menu.Item>
+      </Menu.Dropdown>
+    </Menu>
   )
 }

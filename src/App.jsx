@@ -72,10 +72,11 @@ export default function App({ socket }) {
             <li key={id} className="channel-row">
               <button
                 type="button"
+                aria-label={t('channels.displayName', { name })}
                 aria-pressed={id === activeChannel?.id}
                 onClick={() => setActiveChannelId(id)}
               >
-                {t('channels.displayName', { name })}
+                {name}
               </button>
               {removable && (
                 <ChannelActions

@@ -46,6 +46,12 @@ export default function MessageComposer({ channelId }) {
         rows={2}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+            event.preventDefault()
+            event.currentTarget.form.requestSubmit()
+          }
+        }}
         readOnly={isPending}
       />
       {isError && <p role="alert">{t('chat.composer.sendError')}</p>}

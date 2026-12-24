@@ -7,7 +7,7 @@
     "fields": {
       "username": "Имя пользователя",
       "password": "Пароль",
-      "confirmPassword": "Подтверждение пароля"
+      "confirmPassword": "Подтвердите пароль"
     },
     "login": {
       "title": "Вход",
@@ -15,7 +15,7 @@
       "submit": "Войти",
       "errors": {
         "connection": "Ошибка соединения",
-        "invalidCredentials": "Неверное имя пользователя или пароль"
+        "invalidCredentials": "Неверные имя пользователя или пароль"
       }
     },
     "signup": {
