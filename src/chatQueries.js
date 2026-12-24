@@ -2,6 +2,7 @@ import { notifications } from '@mantine/notifications'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAppState } from './appState.js'
 import { useAuthStore } from './authStore.js'
 import { useChatUiStore } from './chatUiStore.js'
 import { filterProfanity } from './filterProfanity.js'
@@ -70,18 +71,19 @@ function replaceChatChannel(queryClient, token, channel) {
   }))
 }
 
-async function removeChatChannel(queryClient, token, channelId) {
+async function removeChatChannel(queryClient, token, channelId, clearRemovedChannel) {
   await updateChatData(queryClient, token, (data) => ({
     ...data,
     channels: data.channels.filter(({ id }) => id !== channelId),
     messages: data.messages.filter(({ channelId: id }) => id !== channelId),
   }))
 
-  useChatUiStore.getState().clearRemovedChannel(channelId)
+  clearRemovedChannel(channelId)
 }
 
 export function useChatData(socket) {
   const token = useAuthStore((state) => state.token)
+  const clearRemovedChannel = useChatUiStore((state) => state.clearRemovedChannel)
   const queryClient = useQueryClient()
 
   useEffect(() => {
@@ -102,7 +104,7 @@ export function useChatData(socket) {
     }
 
     const handleRemoveChannel = ({ id }) => {
-      void removeChatChannel(queryClient, token, id)
+      void removeChatChannel(queryClient, token, id, clearRemovedChannel)
     }
 
     const handleConnect = async () => {
@@ -124,7 +126,7 @@ export function useChatData(socket) {
       socket.off('removeChannel', handleRemoveChannel)
       socket.off('connect', handleConnect)
     }
-  }, [socket, token, queryClient])
+  }, [socket, token, queryClient, clearRemovedChannel])
 
   return useQuery({
     queryKey: chatQueryKey(token),
@@ -156,6 +158,7 @@ export function useSendMessage() {
 
 export function useSaveChannel() {
   const queryClient = useQueryClient()
+  const { notificationStore } = useAppState()
   const { t } = useTranslation()
 
   return useMutation({
@@ -174,26 +177,28 @@ export function useSaveChannel() {
         color: 'green',
         message: t(channelId ? 'notifications.channelRenamed' : 'notifications.channelCreated'),
         closeButtonProps: { 'aria-label': t('common.close') },
-      })
+      }, notificationStore)
     },
   })
 }
 
 export function useDeleteChannel() {
   const queryClient = useQueryClient()
+  const { notificationStore } = useAppState()
+  const clearRemovedChannel = useChatUiStore((state) => state.clearRemovedChannel)
   const { t } = useTranslation()
 
   return useMutation({
     networkMode: 'always',
     mutationFn: ({ token, channelId }) => writeChatResource(`channels/${encodeURIComponent(channelId)}`, 'DELETE', token),
     onSuccess: async (_, { token, channelId }) => {
-      await removeChatChannel(queryClient, token, channelId)
+      await removeChatChannel(queryClient, token, channelId, clearRemovedChannel)
 
       notifications.show({
         color: 'green',
         message: t('notifications.channelDeleted'),
         closeButtonProps: { 'aria-label': t('common.close') },
-      })
+      }, notificationStore)
     },
   })
 }

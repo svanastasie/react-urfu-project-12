@@ -4,6 +4,6 @@ import { io } from 'socket.io-client'
 import init from './init.jsx'
 
 const socket = io()
-const app = await init(socket)
+const app = await init(socket, { persistSession: true })
 
 createRoot(document.getElementById('root'), sentryRootOptions).render(app)

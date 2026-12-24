@@ -11,9 +11,10 @@
     },
     "login": {
       "title": "Вход",
+      "username": "Ваш ник",
       "submit": "Войти",
       "errors": {
-        "connection": "Не удалось подключиться к серверу. Проверьте подключение и попробуйте снова.",
+        "connection": "Ошибка соединения",
         "invalidCredentials": "Неверное имя пользователя или пароль"
       }
     },
@@ -23,11 +24,11 @@
       "submitting": "Регистрируем…",
       "errors": {
         "usernameRequired": "Введите имя пользователя.",
-        "usernameLength": "Введите от 3 до 20 символов.",
+        "usernameLength": "От 3 до 20 символов",
         "passwordRequired": "Введите пароль.",
-        "passwordLength": "Пароль должен содержать не менее 6 символов.",
+        "passwordLength": "Не менее 6 символов",
         "confirmPasswordRequired": "Подтвердите пароль.",
-        "passwordMismatch": "Пароли должны совпадать.",
+        "passwordMismatch": "Пароли должны совпадать",
         "usernameTaken": "Пользователь с таким именем уже существует.",
         "requestFailed": "Не удалось зарегистрироваться. Попробуйте снова."
       }
@@ -43,10 +44,10 @@
   },
   "notifications": {
     "chatLoadError": "Не удалось загрузить каналы или сообщения.",
-    "offline": "Нет подключения к интернету. Проверьте соединение.",
-    "channelCreated": "Канал создан.",
-    "channelRenamed": "Канал переименован.",
-    "channelDeleted": "Канал удалён."
+    "offline": "Ошибка соединения",
+    "channelCreated": "Канал создан",
+    "channelRenamed": "Канал переименован",
+    "channelDeleted": "Канал удалён"
   },
   "chat": {
     "loading": "Загрузка чата…",
@@ -67,13 +68,14 @@
     "title": "Каналы",
     "empty": "Каналов пока нет.",
     "displayName": "# {{name}}",
-    "actionsLabel": "Управление каналом {{name}}",
-    "nameLabel": "Название канала",
+    "actionsLabel": "Управление каналом",
+    "nameLabel": "Имя канала",
     "errors": {
-      "nameLength": "Введите от 3 до 20 символов.",
+      "nameLength": "От 3 до 20 символов",
       "duplicateName": "Канал с таким именем уже существует."
     },
     "create": {
+      "trigger": "+",
       "title": "Добавить канал",
       "submit": "Добавить",
       "error": "Не удалось создать канал. Попробуйте снова."

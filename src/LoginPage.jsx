@@ -49,7 +49,7 @@ export default function LoginPage() {
       <h1>{t('auth.login.title')}</h1>
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <div>
-          <label htmlFor="username">{t('auth.fields.username')}</label>
+          <label htmlFor="username">{t('auth.login.username')}</label>
           <input
             id="username"
             name="username"

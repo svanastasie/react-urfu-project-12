@@ -2,6 +2,7 @@ import { useNetwork } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAppState } from './appState.js'
 import ChannelActions from './ChannelActions.jsx'
 import ChannelNameDialog from './ChannelNameDialog.jsx'
 import DeleteChannelDialog from './DeleteChannelDialog.jsx'
@@ -12,6 +13,7 @@ import './App.css'
 
 export default function App({ socket }) {
   const { t } = useTranslation()
+  const { notificationStore } = useAppState()
   const { online } = useNetwork()
   const { data, errorUpdateCount, isError, refetch } = useChatData(socket)
   const activeChannelId = useChatUiStore((state) => state.activeChannelId)
@@ -30,12 +32,12 @@ export default function App({ socket }) {
       color: 'red',
       message: t('notifications.chatLoadError'),
       closeButtonProps: { 'aria-label': t('common.close') },
-    })
+    }, notificationStore)
 
     return () => {
-      notifications.hide(id)
+      notifications.hide(id, notificationStore)
     }
-  }, [errorUpdateCount, isError, online, t])
+  }, [errorUpdateCount, isError, notificationStore, online, t])
 
   if (!data) {
     return (
@@ -62,8 +64,8 @@ export default function App({ socket }) {
     <main className="chat">
       <nav className="chat-channels" aria-labelledby="channels-heading">
         <h2 id="channels-heading">{t('channels.title')}</h2>
-        <button type="button" onClick={() => setActiveModal({ type: 'createChannel' })}>
-          {t('channels.create.title')}
+        <button type="button" title={t('channels.create.title')} onClick={() => setActiveModal({ type: 'createChannel' })}>
+          {t('channels.create.trigger')}
         </button>
         <ul>
           {channels.map(({ id, name, removable }) => (
@@ -77,7 +79,6 @@ export default function App({ socket }) {
               </button>
               {removable && (
                 <ChannelActions
-                  name={name}
                   onRename={() => setActiveModal({ type: 'renameChannel', channelId: id })}
                   onDelete={() => setActiveModal({ type: 'deleteChannel', channelId: id })}
                 />
