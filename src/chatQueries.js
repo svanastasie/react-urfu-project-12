@@ -1,5 +1,7 @@
+import { notifications } from '@mantine/notifications'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAuthStore } from './authStore.js'
 import { useChatUiStore } from './chatUiStore.js'
 
@@ -150,24 +152,44 @@ export function useSendMessage() {
 
 export function useSaveChannel() {
   const queryClient = useQueryClient()
+  const { t } = useTranslation()
 
   return useMutation({
     networkMode: 'always',
     mutationFn: ({ token, channelId, name }) => channelId
       ? writeChatResource(`channels/${encodeURIComponent(channelId)}`, 'PATCH', token, { name })
       : writeChatResource('channels', 'POST', token, { name }),
-    onSuccess: (channel, { token, channelId }) => channelId
-      ? replaceChatChannel(queryClient, token, channel)
-      : appendChatItem(queryClient, token, 'channels', channel),
+    onSuccess: async (channel, { token, channelId }) => {
+      if (channelId) {
+        await replaceChatChannel(queryClient, token, channel)
+      } else {
+        await appendChatItem(queryClient, token, 'channels', channel)
+      }
+
+      notifications.show({
+        color: 'green',
+        message: t(channelId ? 'notifications.channelRenamed' : 'notifications.channelCreated'),
+        closeButtonProps: { 'aria-label': t('common.close') },
+      })
+    },
   })
 }
 
 export function useDeleteChannel() {
   const queryClient = useQueryClient()
+  const { t } = useTranslation()
 
   return useMutation({
     networkMode: 'always',
     mutationFn: ({ token, channelId }) => writeChatResource(`channels/${encodeURIComponent(channelId)}`, 'DELETE', token),
-    onSuccess: (_, { token, channelId }) => removeChatChannel(queryClient, token, channelId),
+    onSuccess: async (_, { token, channelId }) => {
+      await removeChatChannel(queryClient, token, channelId)
+
+      notifications.show({
+        color: 'green',
+        message: t('notifications.channelDeleted'),
+        closeButtonProps: { 'aria-label': t('common.close') },
+      })
+    },
   })
 }
