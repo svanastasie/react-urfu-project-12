@@ -9,6 +9,7 @@ import { MantineProvider } from '@mantine/core'
 import { Notifications } from '@mantine/notifications'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createInstance } from 'i18next'
+import profanity from 'leo-profanity'
 import { StrictMode } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import { BrowserRouter, Route, Routes } from 'react-router'
@@ -23,6 +24,8 @@ import ru from './locales/ru.json'
 import './index.css'
 
 export default async function init(socket) {
+  profanity.loadDictionary('ru')
+
   const i18n = createInstance()
   await i18n.init({
     lng: 'ru',
