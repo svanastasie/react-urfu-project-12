@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from './authStore.js'
 import { useChatUiStore } from './chatUiStore.js'
+import { filterProfanity } from './filterProfanity.js'
 
 const chatQueryKey = (token) => ['chat', token]
 
@@ -145,7 +146,10 @@ export function useSendMessage() {
 
   return useMutation({
     networkMode: 'always',
-    mutationFn: ({ token, ...message }) => writeChatResource('messages', 'POST', token, message),
+    mutationFn: ({ token, ...message }) => writeChatResource('messages', 'POST', token, {
+      ...message,
+      body: filterProfanity(message.body),
+    }),
     onSuccess: (message, { token }) => appendChatItem(queryClient, token, 'messages', message),
   })
 }
