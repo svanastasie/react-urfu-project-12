@@ -13,7 +13,7 @@ import './App.css'
 export default function App({ socket }) {
   const { t } = useTranslation()
   const { online } = useNetwork()
-  const { data, isError, refetch } = useChatData(socket)
+  const { data, errorUpdateCount, isError, refetch } = useChatData(socket)
   const activeChannelId = useChatUiStore((state) => state.activeChannelId)
   const setActiveChannelId = useChatUiStore((state) => state.setActiveChannelId)
   const activeModal = useChatUiStore((state) => state.activeModal)
@@ -35,7 +35,7 @@ export default function App({ socket }) {
     return () => {
       notifications.hide(id)
     }
-  }, [isError, online, t])
+  }, [errorUpdateCount, isError, online, t])
 
   if (!data) {
     return (
